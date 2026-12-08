@@ -1500,7 +1500,44 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
   .hero-media { background: transparent !important; }
   .hero-video { object-fit: contain !important; }
 }
+/* Live founding counter */
+.founding-counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 8px;
+  margin-top: 18px;
+  color: var(--forest);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+}
 
+.founding-counter strong {
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  color: var(--forest);
+  font-variant-numeric: tabular-nums;
+}
+
+.counter-separator {
+  margin: 0 3px;
+  color: #9aa99a;
+}
+
+@media (max-width: 480px) {
+  .founding-counter {
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .founding-counter strong {
+    font-size: 21px;
+  }
+}
 </style>
 <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -1534,7 +1571,16 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
         <div class="hero-copy">
           <h1><span class="hero-line">Your day changes.</span><span class="hero-line">Your plan should, too.</span></h1>
           <p>One unexpected change shouldn’t leave you rebuilding your whole day. Amono brings your commitments and priorities into context, then helps you decide what to do next.</p>
-          <a class="button button-dark" href="#waitlist">Join the waitlist</a>
+          <a class="button button-dark" href="#waitlist">Claim Founding Access</a>
+
+<div class="founding-counter" id="foundingCounter" aria-live="polite">
+  <strong id="foundingCount">0</strong>
+  <span>people already signed up</span>
+  <span class="counter-separator">—</span>
+  <strong id="foundingSpots">450</strong>
+  <span>spots left!</span>
+</div>
+
           <div class="hero-microcopy">Help shape Amono from the beginning.</div>
         </div>
         <div class="hero-media" aria-label="A preview of the Amono experience">
@@ -1660,7 +1706,54 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  // Live founding counter — Cloudflare D1
+  const foundingCount = $('#foundingCount');
+  const foundingSpots = $('#foundingSpots');
+  const foundingCounter = $('#foundingCounter');
 
+  async function refreshFoundingCounter() {
+    if (!foundingCount || !foundingSpots || !foundingCounter) return;
+
+    try {
+      const response = await fetch('/api/stats', {
+        method: 'GET',
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (!response.ok) {
+        throw new Error('Counter API returned ' + response.status);
+      }
+
+      const data = await response.json();
+
+      const count = Number(data.count);
+      const spots = Number(data.spotsRemaining);
+
+      if (
+        !Number.isFinite(count) ||
+        !Number.isFinite(spots) ||
+        count < 0 ||
+        spots < 0 ||
+        count + spots !== 450
+      ) {
+        throw new Error('Invalid counter data');
+      }
+
+      foundingCount.textContent = count.toLocaleString('en-GB');
+      foundingSpots.textContent = spots.toLocaleString('en-GB');
+      foundingCounter.dataset.status = 'live';
+
+    } catch (error) {
+      foundingCount.textContent = '—';
+      foundingSpots.textContent = '—';
+      foundingCounter.dataset.status = 'unavailable';
+      console.error('Amono counter:', error);
+    }
+  }
+
+  refreshFoundingCounter();
+  setInterval(refreshFoundingCounter, 30000);
   const scenes = [
     {
       kicker: 'MORNING · 07:42',
