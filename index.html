@@ -1619,7 +1619,7 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
         <div class="waitlist-content">
           <h2>Help shape Amono from the<br>beginning.</h2>
           <p>We’re building Amono for people whose ambitions are bigger than a fixed schedule. Join the waitlist to follow our progress, shape Amono, and hear when early access becomes available!</p>
-          <form class="waitlist-form" id="waitlistForm">
+          <form class="waitlist-form" id="waitlistForm" novalidate>
             <label for="waitlistEmail">Email address</label>
             <input id="waitlistEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
             <input class="honey-field" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -1913,7 +1913,26 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
       const company = waitlistForm.elements.company.value;
       const submitButton = waitlistForm.querySelector('button[type="submit"]');
 
-      if (!consent) return;
+      if (!email) {
+  formMessage.textContent = 'Please enter your email address.';
+  formMessage.className = 'form-message is-error';
+  $('#waitlistEmail').focus();
+  return;
+}
+
+if (!$('#waitlistEmail').checkValidity()) {
+  formMessage.textContent = 'Please enter a valid email address.';
+  formMessage.className = 'form-message is-error';
+  $('#waitlistEmail').focus();
+  return;
+}
+
+if (!consent) {
+  formMessage.textContent = 'Please agree to receive Amono updates before joining.';
+  formMessage.className = 'form-message is-error';
+  $('#waitlistConsent').focus();
+  return;
+}
 
       submitButton.disabled = true;
       submitButton.textContent = 'Joining...';
@@ -1939,9 +1958,7 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
           throw new Error(result.error || 'Submission failed');
         }
 
-        formMessage.textContent = 'You’re on the list! Thank you for joining Amono.';
-        formMessage.className = 'form-message is-success';
-        waitlistForm.reset();
+        window.location.href = '/thank-you/';
 
       } catch (error) {
         formMessage.textContent = 'Something went wrong. Please try again.';
