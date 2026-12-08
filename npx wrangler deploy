@@ -1,7 +1,17 @@
 {
   "name": "amono",
+  "main": "./src/index.js",
   "compatibility_date": "2026-12-08",
   "assets": {
-    "directory": "."
-  }
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "amono-waitlist",
+      "database_id": "c21bbcae-0a0b-4f0c-836a-4882d9ba887b"
+    }
+  ]
 }
