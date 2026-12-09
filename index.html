@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -310,6 +311,9 @@ button { color: inherit; }
 .form-legal a { color:#d9ed83; text-decoration:underline; text-underline-offset:3px; }
 .form-message.is-error { color:#ffd2c9!important; }
 .form-message.is-success { color:#d9ed83!important; }
+.field-error { display:none; color:#ffd2c9; font-size:12px; line-height:1.45; margin:0 0 2px; }
+.field-error.is-visible { display:block; }
+.waitlist-form input[aria-invalid="true"] { border-color:#ffb5a8; box-shadow:0 0 0 2px rgba(255,181,168,.16); }
 
 /* FAQ */
 .faq-section { background:var(--ivory); padding-top:94px; padding-bottom:92px; }
@@ -1500,44 +1504,616 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
   .hero-media { background: transparent !important; }
   .hero-video { object-fit: contain !important; }
 }
-/* Live founding counter */
-.founding-counter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 5px 8px;
-  margin-top: 18px;
-  color: var(--forest);
-  font-size: 14px;
-  line-height: 1.5;
-  font-weight: 500;
-}
 
-.founding-counter strong {
-  font-family: var(--font-display);
-  font-size: 23px;
-  line-height: 1;
-  font-weight: 800;
-  letter-spacing: -.045em;
+
+
+/* Amono refinements: retain the original phone, sharpen hierarchy, and keep the live count prominent. */
+:root { --founding-cap: 450; }
+.hero-copy > p {
+  max-width: 690px;
+  font-size: clamp(17px, 1.18vw, 20px);
+  line-height: 1.58;
+  margin: 30px 0 27px;
+}
+.hero .button-dark, .header-cta { border-radius: 8px; letter-spacing: -.01em; }
+.founding-proof {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 10px 14px;
+  border: 1px solid #dce5d8;
+  border-radius: 10px;
+  background: #eef2eb;
+  color: #4c6251;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 550;
+}
+.founding-proof strong {
   color: var(--forest);
+  font-weight: 800;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
-
-.counter-separator {
-  margin: 0 3px;
-  color: #9aa99a;
+.founding-proof-dot {
+  width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%;
+  background: #78946f; margin-right: 2px;
+  box-shadow: 0 0 0 3px rgba(120,148,111,.13);
 }
+.founding-proof-live { display: inline; }
+.founding-proof [hidden], .waitlist-availability [hidden] { display: none !important; }
+.founding-proof-divider { color: #879a85; margin: 0 3px; }
+.founding-proof.is-unavailable { color: #748174; background: #f2f3ef; }
 
+/* Keep the original phone dimensions and screen design; only refine the presentation around it. */
+.experience {
+  min-height: 700px;
+  height: auto;
+  padding: 58px 0 30px;
+  background: #e9eee6;
+}
+.experience-inner {
+  width: min(1120px, calc(100% - 2 * var(--page-pad)));
+  grid-template-columns: minmax(0, 1fr) 270px;
+  column-gap: clamp(68px, 8vw, 120px);
+  align-items: center;
+}
+.experience-copy { max-width: 580px; transform: none; transition: opacity .42s ease, transform .42s cubic-bezier(.2,.75,.25,1); }
+.experience-copy.is-changing { opacity: 0; transform: translateY(9px); }
+.experience-copy .scene-kicker { color: #657b67; letter-spacing: .1em; font-size: 10px; }
+.experience-copy h2 {
+  max-width: 580px;
+  margin: 18px 0 18px;
+  font-size: clamp(38px, 3.15vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -.055em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.experience-copy p { max-width: 540px; font-size: 17px; line-height: 1.66; }
+.experience-phone-wrap { display: flex; justify-content: center; align-items: center; }
+
+/* Layered transition: the previous screen dissolves upward as the next screen arrives. */
+#phoneScreen { position: relative; isolation: isolate; }
+#phoneScreen > .screen-content,
+#phoneScreen > .lock-screen-image {
+  position: relative;
+  z-index: 1;
+  animation: phoneSceneIn .72s cubic-bezier(.18,.74,.22,1) both;
+  will-change: opacity, transform;
+}
+#phoneScreen > .scene-exit-layer {
+  position: absolute !important;
+  inset: 0;
+  z-index: 5 !important;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  pointer-events: none;
+  animation: phoneSceneOut .46s cubic-bezier(.4,0,.2,1) both;
+  will-change: opacity, transform, filter;
+}
+@keyframes phoneSceneIn {
+  from { opacity: 0; transform: translate3d(0,13px,0) scale(.986); }
+  62% { opacity: 1; }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+}
+@keyframes phoneSceneOut {
+  from { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); }
+  to { opacity: 0; transform: translate3d(0,-9px,0) scale(1.012); filter: blur(1px); }
+}
+#phoneScreen .screen-content > * {
+  animation: phoneDetailIn .48s cubic-bezier(.2,.72,.24,1) both;
+}
+#phoneScreen .screen-content > *:nth-child(2) { animation-delay: .035s; }
+#phoneScreen .screen-content > *:nth-child(3) { animation-delay: .075s; }
+#phoneScreen .screen-content > *:nth-child(4) { animation-delay: .115s; }
+#phoneScreen .screen-content > *:nth-child(5) { animation-delay: .155s; }
+#phoneScreen .screen-content > *:nth-child(6) { animation-delay: .195s; }
+#phoneScreen .screen-content > *:nth-child(7) { animation-delay: .235s; }
+#phoneScreen .day-sequence > * { animation: phoneDetailIn .45s cubic-bezier(.2,.72,.24,1) both; }
+#phoneScreen .day-sequence > *:nth-child(2) { animation-delay: .07s; }
+#phoneScreen .day-sequence > *:nth-child(3) { animation-delay: .12s; }
+#phoneScreen .day-sequence > *:nth-child(4) { animation-delay: .17s; }
+@keyframes phoneDetailIn {
+  from { opacity: 0; transform: translate3d(0,7px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+.scene-prompt {
+  width: min(1120px, calc(100% - 2 * var(--page-pad)));
+  margin: 23px auto 11px;
+  color: #687a69; font-size: 11px; font-weight: 700; letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.scene-prompt span { color: #8a9a84; margin: 0 6px; }
+.scene-prompt small {
+  display: inline-block; margin-left: 9px; color: #929d90;
+  font-size: 9px; font-weight: 450; letter-spacing: .015em; text-transform: none;
+}
+.scene-tabs {
+  width: min(1120px, calc(100% - 2 * var(--page-pad)));
+  margin: 0 auto; padding: 0;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px;
+  justify-content: stretch; align-items: stretch;
+}
+.scene-tab {
+  position: relative; min-height: 48px; padding: 0 0 12px;
+  display: flex; align-items: center; justify-content: flex-start; gap: 9px;
+  border: 0; border-bottom: 1px solid #cbd5c8; border-radius: 0;
+  background: transparent; color: #788578; font-size: 13px; font-weight: 600; text-align: left;
+  transition: color .22s ease, border-color .22s ease;
+}
+.scene-tab:hover { transform: none; border-color: #6f886d; }
+.scene-tab.is-active { color: #18392c; background: transparent; border-color: #18392c; box-shadow: none; }
+.tab-number { color: #9aa698; font-size: 9px; font-weight: 700; letter-spacing: .04em; }
+.scene-tab.is-active .tab-number { color: #648364; }
+.tab-progress {
+  position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px;
+  background: #79936f; transform: scaleX(0); transform-origin: left center;
+}
+.scene-tab.is-active.is-playing .tab-progress { animation: tabProgress 7s linear forwards; }
+@keyframes tabProgress { to { transform: scaleX(1); } }
+
+/* A shorter, less crowded revised day: the evening is deliberately left open. */
+#phoneScreen .day-screen { padding: 13px 11px 12px; }
+#phoneScreen .day-screen-heading { margin: 12px 2px 6px; }
+#phoneScreen .day-screen h4 { margin: 2px 2px 14px; font-size: 19px; }
+#phoneScreen .day-sequence { gap: 8px; }
+#phoneScreen .sequence-card {
+  min-height: 55px; grid-template-columns: 43px minmax(0,1fr); gap: 8px;
+  padding: 7px 9px; border-radius: 9px;
+}
+#phoneScreen .sequence-card time b { font-size: 9px; }
+#phoneScreen .sequence-card time small { font-size: 7px; }
+#phoneScreen .sequence-card strong { font-size: 9.4px; line-height: 1.2; }
+#phoneScreen .sequence-card > div > small { font-size: 7px; line-height: 1.3; white-space: normal; }
+#phoneScreen .sequence-focus { min-height: 59px; }
+#phoneScreen .sequence-run { min-height: 59px; }
+#phoneScreen .sequence-buffer { min-height: 59px; }
+
+/* Balanced comparison and founder-story presentation. */
+.comparison { padding-top: 84px; padding-bottom: 84px; }
+.comparison-grid { gap: 0; max-width: 1320px; border: 1px solid #e0e5dc; }
+.comparison-column { min-height: 0; padding: 31px 34px 24px; border-radius: 0; }
+.traditional-column { background: #f3f3ee; }
+.amono-column { background: #e7ede3; border-left: 1px solid #dce4d9; }
+.comparison-label { margin-bottom: 16px; font-size: 10px; letter-spacing: .11em; }
+.traditional-column .comparison-label { color: #7d877d; }
+.amono-column .comparison-label { color: #2c5238; }
+.comparison-row { min-height: 61px; display: flex; align-items: center; padding: 13px 0; color: #677267; font-size: 14px; line-height: 1.5; }
+.amono-column .comparison-row { color: #294333; border-color: #cdd9ca; }
+.story-copy h2 { max-width: 680px; }
+.story-copy .story-final { max-width: 650px; }
+.story-visual { border-radius: 0; }
+.story-paper { transform: none; box-shadow: 0 7px 22px rgba(42,60,44,.055); }
+.story-callout { margin-top: 14px; }
+.waitlist { padding-top: 88px; padding-bottom: 92px; }
+.waitlist-content { max-width: 760px; }
+.waitlist-eyebrow { margin-bottom: 17px; color: #bed1b8; font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+.waitlist h2 { max-width: 740px; font-size: clamp(43px, 4.2vw, 62px); line-height: 1.06; }
+.waitlist-content > p { max-width: 710px; }
+.waitlist-availability {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 7px;
+  margin: 0 0 24px; color: #cbd7ca; font-size: 12px; line-height: 1.5;
+}
+.waitlist-availability strong { color: #fff; font-weight: 750; font-variant-numeric: tabular-nums; }
+.availability-divider { color: #829786; padding: 0 2px; }
+.waitlist-form { max-width: 520px; }
+.waitlist-form button { min-height: 54px; border-radius: 7px; font-size: 14px; letter-spacing: -.01em; }
+.waitlist-form input[type="email"] { height: 54px; border-radius: 7px; }
+
+/* More room for the existing master phone animation on desktop. */
+@media (min-width: 861px) {
+  .hero-media { height: clamp(520px, 40vw, 640px); min-height: 520px; }
+  .hero-video { object-fit: cover; object-position: center; }
+}
+@media (max-width: 1200px) and (min-width: 861px) {
+  .experience-inner { width: min(1000px, calc(100% - 72px)); grid-template-columns: minmax(0,1fr) 270px; column-gap: 50px; }
+  .scene-tabs { gap: 13px; }
+  .scene-tab { font-size: 12px; gap: 7px; }
+}
+@media (max-width: 860px) {
+  .experience { padding: 48px 0 28px; }
+  .experience-inner { width: calc(100% - 52px); grid-template-columns: 1fr; gap: 27px; }
+  .experience-copy h2 { font-size: clamp(34px, 6vw, 43px); }
+  .experience-copy p { font-size: 15px; }
+  .scene-prompt, .scene-tabs { width: calc(100% - 52px); }
+  .scene-tabs { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px 18px; }
+  .scene-tab { min-height: 43px; font-size: 12px; }
+  .comparison-grid { grid-template-columns: 1fr; }
+  .amono-column { border-left: 0; border-top: 1px solid #dce4d9; }
+  .comparison-column { padding: 26px 25px 20px; }
+  .comparison-row { min-height: 48px; font-size: 13px; }
+  .waitlist-availability { font-size: 11px; }
+  .hero-media { width: 100%; aspect-ratio: 4 / 5; height: auto; min-height: 0; max-height: 590px; }
+}
 @media (max-width: 480px) {
-  .founding-counter {
-    font-size: 13px;
-    gap: 6px;
-  }
+  .founding-proof { gap: 5px; font-size: 11px; padding: 9px 11px; }
+  .founding-proof strong { font-size: 13px; }
+  .experience-inner { width: calc(100% - 40px); }
+  .experience-copy h2 { font-size: 34px; }
+  .experience-copy p { font-size: 14px; }
+  .phone-frame { width: 264px; height: 570px; }
+  .scene-prompt, .scene-tabs { width: calc(100% - 40px); }
+  .scene-tabs { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 17px; }
+  .scene-tab { min-height: 40px; font-size: 11px; gap: 7px; }
+  .waitlist h2 { font-size: 40px; }
+  .waitlist-availability { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #phoneScreen > .screen-content,
+  #phoneScreen > .lock-screen-image,
+  #phoneScreen > .scene-exit-layer,
+  #phoneScreen .screen-content > *,
+  #phoneScreen .day-sequence > * { animation: none !important; }
+  .scene-tab.is-active.is-playing .tab-progress { animation: none; }
+  #phoneScreen, .experience-copy, .scene-tab { transition: none !important; }
+}
 
-  .founding-counter strong {
-    font-size: 21px;
+
+
+/* V4 — live count, larger hero motion, full-bleed lock screen and fluid scene choreography. */
+.founding-proof {
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #35513d;
+  background: #edf2e9;
+  border-color: #cfddca;
+  box-shadow: 0 5px 18px rgba(32,62,42,.055);
+}
+.founding-proof strong { font-size: 17px; letter-spacing: -.025em; }
+.founding-proof-dot { animation: livePulse 2.2s ease-in-out infinite; }
+.founding-proof.is-retrying .founding-proof-dot { background: #a0a18b; box-shadow: 0 0 0 3px rgba(160,161,139,.15); }
+@keyframes livePulse { 0%,100% { box-shadow: 0 0 0 3px rgba(120,148,111,.12); } 50% { box-shadow: 0 0 0 6px rgba(120,148,111,.045); } }
+.count-updated { animation: countArrive .48s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes countArrive { from { opacity:.25; transform:translateY(5px); filter:blur(2px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
+
+/* Enlarge the original Amono master clip, preserve its native frame, and avoid a soft cropped upscale. */
+@media (min-width: 1121px) {
+  .hero {
+    grid-template-columns: minmax(0,1fr) minmax(450px,590px);
+    column-gap: clamp(28px,3.2vw,58px);
+  }
+  .hero-media {
+    width: min(100%,590px);
+    max-width: 590px;
+    height: clamp(590px,45vw,730px);
+    min-height: 590px;
+    aspect-ratio: 4 / 5;
+    overflow: visible;
+  }
+  .hero-video {
+    width: 100%; height: 100%;
+    object-fit: contain !important;
+    object-position: center center;
+    transform: translateZ(0);
+    backface-visibility: hidden;
   }
 }
+@media (min-width: 861px) and (max-width: 1120px) {
+  .hero { grid-template-columns: minmax(0,1fr) minmax(340px,43%); column-gap: 24px; }
+  .hero-media { width:100%; max-width:490px; height: clamp(500px,52vw,610px); min-height:500px; }
+  .hero-video { object-fit:contain !important; }
+}
+
+/* Keep the copy at its existing size; animate the relationship between the text and device instead. */
+.experience { overflow: hidden; }
+.experience-inner { perspective: 1400px; }
+.experience-copy {
+  will-change: opacity, transform, filter;
+  transition: opacity .52s cubic-bezier(.22,1,.36,1),
+              transform .72s cubic-bezier(.22,1,.36,1),
+              filter .52s ease;
+}
+.experience-copy.is-changing {
+  opacity: 0;
+  transform: translate3d(-18px,5px,0) scale(.992);
+  filter: blur(2.4px);
+}
+.experience-copy .scene-kicker,
+.experience-copy h2,
+.experience-copy p { transform-origin: left center; }
+.experience-copy h2 { transition: transform .64s cubic-bezier(.22,1,.36,1); }
+.experience-copy:not(.is-changing) h2 { animation: copyHeadlineArrive .72s cubic-bezier(.22,1,.36,1) both; }
+.experience-copy:not(.is-changing) p { animation: copyBodyArrive .78s .055s cubic-bezier(.22,1,.36,1) both; }
+@keyframes copyHeadlineArrive {
+  from { opacity:0; transform:translate3d(0,12px,0); clip-path:inset(0 0 100% 0); }
+  to { opacity:1; transform:translate3d(0,0,0); clip-path:inset(0 0 0 0); }
+}
+@keyframes copyBodyArrive {
+  from { opacity:0; transform:translate3d(0,10px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+.experience-phone-wrap { position:relative; isolation:isolate; }
+.experience-phone-wrap::before {
+  content:""; position:absolute; z-index:-1; width:390px; height:490px;
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 48%, rgba(255,255,255,.58) 0%, rgba(255,255,255,.24) 38%, rgba(255,255,255,0) 72%);
+  filter:blur(12px); opacity:.82; pointer-events:none;
+  animation: deviceHalo 8s ease-in-out infinite alternate;
+}
+.experience-phone-wrap::after {
+  content:""; position:absolute; z-index:-1; width:325px; height:455px;
+  border:1px solid rgba(81,111,82,.12); border-radius:46%;
+  transform:rotate(13deg); pointer-events:none;
+  animation: deviceOrbit 12s ease-in-out infinite alternate;
+}
+@keyframes deviceHalo { from { transform:translate3d(-7px,5px,0) scale(.97); } to { transform:translate3d(8px,-7px,0) scale(1.035); } }
+@keyframes deviceOrbit { from { transform:rotate(10deg) scale(.985); opacity:.42; } to { transform:rotate(17deg) scale(1.025); opacity:.8; } }
+.phone-frame { transform-style:preserve-3d; backface-visibility:hidden; }
+.phone-frame.is-transitioning { animation: handsetSettle .86s cubic-bezier(.18,.9,.22,1) both; }
+@keyframes handsetSettle {
+  0% { transform:translate3d(0,9px,0) rotateY(-2.1deg) rotateX(.8deg) scale(.988); }
+  58% { transform:translate3d(0,-2px,0) rotateY(.55deg) rotateX(-.2deg) scale(1.004); }
+  100% { transform:translate3d(0,0,0) rotateY(0) rotateX(0) scale(1); }
+}
+#phoneScreen > .screen-content,
+#phoneScreen > .lock-screen-image {
+  animation: phoneSceneInV4 .9s cubic-bezier(.2,.82,.2,1) both;
+  will-change:opacity,transform,filter;
+  backface-visibility:hidden;
+}
+#phoneScreen > .scene-exit-layer {
+  animation: phoneSceneOutV4 .72s cubic-bezier(.35,0,.2,1) both;
+  transform-origin:50% 46%;
+}
+@keyframes phoneSceneInV4 {
+  0% { opacity:0; transform:perspective(900px) translate3d(0,20px,0) rotateX(1.35deg) rotateY(-1.4deg) scale(.965); filter:blur(4px); }
+  58% { opacity:1; filter:blur(.35px); }
+  100% { opacity:1; transform:perspective(900px) translate3d(0,0,0) rotateX(0) rotateY(0) scale(1); filter:blur(0); }
+}
+@keyframes phoneSceneOutV4 {
+  0% { opacity:1; transform:perspective(900px) translate3d(0,0,0) rotateX(0) rotateY(0) scale(1); filter:blur(0); }
+  100% { opacity:0; transform:perspective(900px) translate3d(0,-12px,0) rotateX(-.8deg) rotateY(1.2deg) scale(1.024); filter:blur(2.6px); }
+}
+#phoneScreen .screen-content > * { animation:phoneDetailInV4 .58s cubic-bezier(.22,1,.36,1) both; }
+#phoneScreen .screen-content > *:nth-child(2) { animation-delay:.055s; }
+#phoneScreen .screen-content > *:nth-child(3) { animation-delay:.105s; }
+#phoneScreen .screen-content > *:nth-child(4) { animation-delay:.155s; }
+#phoneScreen .screen-content > *:nth-child(5) { animation-delay:.205s; }
+#phoneScreen .screen-content > *:nth-child(6) { animation-delay:.255s; }
+#phoneScreen .screen-content > *:nth-child(7) { animation-delay:.305s; }
+@keyframes phoneDetailInV4 { from { opacity:0; transform:translate3d(0,11px,0) scale(.988); } to { opacity:1; transform:translate3d(0,0,0) scale(1); } }
+
+/* Lock screen wallpaper runs edge-to-edge inside the device glass, with no ivory inset. */
+.phone-frame.is-lock-screen { padding:5px !important; background:#17392c !important; }
+.phone-frame.is-lock-screen .phone-screen {
+  width:100%; height:100%; margin:0; border-radius:33px !important;
+  background:transparent !important; overflow:hidden;
+}
+.phone-frame.is-lock-screen .lock-screen-image {
+  width:100%; height:100%; margin:0; border-radius:32px !important;
+  background-size:cover !important; background-position:center center !important;
+}
+.phone-frame.is-lock-screen .phone-home { bottom:9px; }
+
+@media (max-width:860px) {
+  .hero-media { width:100%; max-height:620px; }
+  .hero-video { object-fit:contain !important; }
+  .experience-phone-wrap::before { width:320px; height:410px; }
+  .experience-phone-wrap::after { width:270px; height:385px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .founding-proof-dot, .count-updated, .experience-copy:not(.is-changing) h2,
+  .experience-copy:not(.is-changing) p, .experience-phone-wrap::before,
+  .experience-phone-wrap::after, .phone-frame.is-transitioning,
+  #phoneScreen > .screen-content, #phoneScreen > .lock-screen-image,
+  #phoneScreen > .scene-exit-layer, #phoneScreen .screen-content > * {
+    animation:none !important;
+  }
+  .experience-copy, .experience-copy.is-changing { transition:none !important; }
+}
+
+
+
+/* V6 — reliable Cloudflare-hosted brand/media assets and unclipped fifth-scene copy. */
+.brand-logo,
+.brand-logo-header,
+.brand-logo-footer {
+  display: block !important;
+  height: auto !important;
+  max-width: 100%;
+  opacity: 1 !important;
+  visibility: visible !important;
+  object-fit: contain;
+}
+.brand-logo-header { width: 150px; }
+.brand-logo-footer { width: 166px; }
+
+.hero-media {
+  overflow: visible !important;
+  background: transparent !important;
+}
+.hero-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: transparent !important;
+}
+
+/* Do not use a clipping reveal on the left-hand copy: it can leave a long
+   lock-screen headline looking cut off during automatic scene changes. */
+.experience { overflow: visible !important; }
+.experience-copy {
+  min-width: 0;
+  width: 100%;
+  overflow: visible !important;
+}
+/* The fifth scene has a longer headline. Give it a little more room and
+   remove the tight tracking so the full word ‘checking’ stays visible. */
+.experience-copy.is-lock-scene h2 {
+  display: block;
+  width: 100%;
+  max-width: 560px !important;
+  font-size: clamp(34px, 2.75vw, 42px) !important;
+  line-height: 1.16 !important;
+  letter-spacing: -.035em !important;
+  text-wrap: pretty;
+  overflow: visible !important;
+  clip-path: none !important;
+}
+.experience-copy h2,
+.experience-copy p {
+  max-width: 100%;
+  overflow: visible !important;
+  clip-path: none !important;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+@keyframes copyHeadlineArrive {
+  from { opacity: 0; transform: translate3d(0,10px,0); filter: blur(.45px); }
+  to { opacity: 1; transform: translate3d(0,0,0); filter: blur(0); }
+}
+
+/* Full-bleed fifth-screen wallpaper: the photo fills the glass, with no ivory inset. */
+.phone-frame.is-lock-screen { padding: 5px !important; }
+.phone-frame.is-lock-screen .phone-screen {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent !important;
+}
+.phone-frame.is-lock-screen #phoneScreen { padding: 0; }
+.lock-screen-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 7px 10px 18px;
+  overflow: hidden;
+  border-radius: 28px !important;
+  background: #7f958d;
+  background-image: linear-gradient(180deg,rgba(17,35,43,.10) 0%,rgba(20,35,36,.02) 38%,rgba(14,31,28,.22) 100%);
+  isolation: isolate;
+}
+.lock-wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  border: 0;
+  border-radius: inherit;
+}
+.lock-screen-image::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg,rgba(17,35,43,.10) 0%,rgba(20,35,36,.02) 38%,rgba(14,31,28,.22) 100%);
+}
+.lock-screen-image::after { content: none !important; display: none !important; }
+.lock-topbar, .lock-date, .lock-time, .lock-widget, .lock-notifications, .lock-shortcuts {
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 1121px) {
+  .hero {
+    grid-template-columns: minmax(0,1fr) minmax(460px,650px);
+    column-gap: clamp(28px,3vw,54px);
+  }
+  .hero-media {
+    width: min(100%,650px);
+    max-width: 650px;
+    height: clamp(600px,47vw,740px);
+    min-height: 600px;
+  }
+  .hero-video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain !important;
+    object-position: center center !important;
+    image-rendering: auto;
+    filter: none !important;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+}
+@media (min-width: 861px) {
+  .experience-inner { overflow: visible; }
+  .experience-copy { max-width: 600px; }
+}
+@media (max-width: 860px) {
+  .brand-logo-header { width: 140px; }
+  .brand-logo-footer { width: 154px; }
+  .hero-media { overflow: visible !important; }
+  .hero-video { object-fit: contain !important; }
+  .experience-copy { max-width: 100%; }
+}
+@media (max-width: 420px) {
+  .brand-logo-header { width: 130px; }
+  .brand-logo-footer { width: 146px; }
+}
+
+
+
+/* V11 — final fifth-scene headline and hero handset refinement. */
+@media (min-width: 861px) {
+  .experience-inner {
+    width: min(1200px, calc(100% - 2 * var(--page-pad))) !important;
+    grid-template-columns: minmax(0, 1fr) 286px !important;
+    column-gap: clamp(48px, 6vw, 92px) !important;
+  }
+  .experience-copy.is-lock-scene {
+    width: 100%;
+    max-width: none !important;
+    min-width: 0;
+    overflow: visible !important;
+  }
+}
+
+/* Keep the word “checking” on a deliberate new line on the lock-screen scene.
+   Disable the headline's clipping reveal and let the full text remain visible. */
+.experience-copy.is-lock-scene h2 {
+  display: block !important;
+  width: 100% !important;
+  max-width: 780px !important;
+  margin-right: 0 !important;
+  white-space: pre-line !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  text-wrap: pretty !important;
+  letter-spacing: -.025em !important;
+  line-height: 1.16 !important;
+}
+
+@media (max-width: 860px) {
+  .experience-copy.is-lock-scene h2 {
+    max-width: 100% !important;
+    font-size: clamp(31px, 8vw, 39px) !important;
+  }
+}
+
 </style>
 <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -1550,43 +2126,42 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
 <body>
   <div class="site-wrap">
     <header class="site-header" id="top">
-      <a class="wordmark" href="#top" aria-label="Amono home"><img class="brand-logo brand-logo-header" src="./amono-logo.png" alt="Amono" /></a>
+      <a class="wordmark" href="#top" aria-label="Amono home"><img class="brand-logo brand-logo-header" src="https://amono.amono-calendar.workers.dev/amono-logo.png" alt="Amono" /></a>
       <nav class="desktop-nav" aria-label="Main navigation">
         <a href="#experience">The experience</a>
         <a href="#comparison">How it works</a>
         <a href="#story">Our story</a>
       </nav>
-      <a class="header-cta" href="#waitlist">Join the waitlist</a>
+      <a class="header-cta" href="#waitlist">Claim Founding Access</a>
       <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
     </header>
     <nav class="mobile-menu" aria-label="Mobile navigation" hidden>
       <a href="#experience">The experience</a>
       <a href="#comparison">How it works</a>
       <a href="#story">Our story</a>
-      <a href="#waitlist">Join the waitlist</a>
+      <a href="#waitlist">Claim Founding Access</a>
     </nav>
 
     <main>
       <section class="hero section-pad">
         <div class="hero-copy">
           <h1><span class="hero-line">Your day changes.</span><span class="hero-line">Your plan should, too.</span></h1>
-          <p>One unexpected change shouldn’t leave you rebuilding your whole day. Amono brings your commitments and priorities into context, then helps you decide what to do next.</p>
+          <p>Amono is an adaptive planning assistant being built to help you reorganise your day when life gets in the way. It brings your commitments and priorities into context, then suggests what to adjust. You stay in control of every decision.</p>
           <a class="button button-dark" href="#waitlist">Claim Founding Access</a>
-
-<div class="founding-counter" id="foundingCounter" aria-live="polite">
-  <strong id="foundingCount">0</strong>
-  <span>people already signed up</span>
-  <span class="counter-separator">—</span>
-  <strong id="foundingSpots">450</strong>
-  <span>spots left!</span>
-</div>
-
-          <div class="hero-microcopy">Help shape Amono from the beginning.</div>
+          <div class="founding-proof" id="foundingProof" aria-live="polite" aria-label="Live founding list availability">
+            <span class="founding-proof-dot" aria-hidden="true"></span>
+            <span id="foundingLoading">Connecting to live sign-ups…</span>
+            <span id="foundingLive" class="founding-proof-live" hidden>
+              <strong id="foundingCount">0</strong> people already signed up
+              <span class="founding-proof-divider">-</span>
+              <strong id="spotsRemaining">450</strong> spots left!
+            </span>
+          </div>
         </div>
         <div class="hero-media" aria-label="A preview of the Amono experience">
-          <video id="heroVideo" class="hero-video" autoplay muted loop playsinline preload="auto" poster="./hero-poster.png" aria-label="Amono product animation">
-            <source src="./AMONO_MASTER_cutout.webm" type="video/webm">
-            <source src="./AMONO_MASTER_fallback.mp4" type="video/mp4">
+          <video id="heroVideo" class="hero-video" autoplay muted loop playsinline preload="auto" fetchpriority="high" poster="https://amono.amono-calendar.workers.dev/hero-poster.png" aria-label="Amono product animation">
+            <source src="https://amono.amono-calendar.workers.dev/AMONO_MASTER_cutout.webm" type="video/webm">
+            <source src="https://amono.amono-calendar.workers.dev/AMONO_MASTER_fallback.mp4" type="video/mp4">
           </video>
           <button class="video-play" id="heroPlay" type="button" aria-label="Play Amono animation" hidden><span class="video-play-icon" aria-hidden="true"></span><span>Play preview</span></button>
         </div>
@@ -1595,9 +2170,9 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
       <section class="experience" id="experience">
         <div class="experience-inner">
           <div class="experience-copy" aria-live="polite">
-            <div class="scene-kicker" id="sceneKicker">MORNING · 07:42</div>
-            <h2 id="sceneTitle">Start with a clearer picture of your day.</h2>
-            <p id="sceneDescription">Before the day gets busy, Amono brings your main priorities, commitments and relevant context together in one personal morning brief.</p>
+            <div class="scene-kicker" id="sceneKicker">MORNING BRIEF · 07:42</div>
+            <h2 id="sceneTitle">Know what matters before the day begins.</h2>
+            <p id="sceneDescription">Start with a clear morning brief that brings your priorities, commitments and relevant context together in one place.</p>
           </div>
           <div class="experience-phone-wrap">
             <div class="phone-frame" id="experiencePhone">
@@ -1607,12 +2182,13 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
             </div>
           </div>
         </div>
+        <div class="scene-prompt">A day, thoughtfully adapted <span aria-hidden="true">·</span><small>Illustrative product concept</small></div>
         <div class="scene-tabs" role="tablist" aria-label="Explore the Amono experience">
-          <button class="scene-tab is-active" type="button" role="tab" aria-selected="true" data-scene="0">Morning</button>
-          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="1">Forecast</button>
-          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="2">Your choice</button>
-          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="3">Updated day</button>
-          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="4">Lock screen</button>
+          <button class="scene-tab is-active" type="button" role="tab" aria-selected="true" data-scene="0"><span class="tab-number">01</span><span>Morning</span><i class="tab-progress" aria-hidden="true"></i></button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="1"><span class="tab-number">02</span><span>Context</span><i class="tab-progress" aria-hidden="true"></i></button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="2"><span class="tab-number">03</span><span>Your choice</span><i class="tab-progress" aria-hidden="true"></i></button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="3"><span class="tab-number">04</span><span>Updated day</span><i class="tab-progress" aria-hidden="true"></i></button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="4"><span class="tab-number">05</span><span>Lock screen</span><i class="tab-progress" aria-hidden="true"></i></button>
         </div>
       </section>
 
@@ -1620,21 +2196,21 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
         <div class="comparison-grid">
           <div class="comparison-column traditional-column">
             <div class="comparison-label">TRADITIONAL CALENDARS</div>
-            <div class="comparison-row">Record events and tasks.</div>
-            <div class="comparison-row">Display existing commitments.</div>
-            <div class="comparison-row">Show the schedule you created.</div>
-            <div class="comparison-row">Leave you to notice when plans no longer fit.</div>
-            <div class="comparison-row">Require you to work out what should move.</div>
-            <div class="comparison-row">Make you reopen the calendar to check what comes next.</div>
+            <div class="comparison-row">Store events and tasks in a fixed schedule.</div>
+            <div class="comparison-row">Show when commitments are due to happen.</div>
+            <div class="comparison-row">Leave you to spot the knock-on effects when plans change.</div>
+            <div class="comparison-row">Require you to decide what should move and what can wait.</div>
+            <div class="comparison-row">Make you reorganise the rest of the day yourself.</div>
+            <div class="comparison-row">Require you to reopen the calendar to check what comes next.</div>
           </div>
           <div class="comparison-column amono-column">
-            <div class="comparison-label">AMONO</div>
-            <div class="comparison-row">Understands priorities and personal preferences.</div>
-            <div class="comparison-row">Brings schedule information and relevant context together.</div>
-            <div class="comparison-row">Can consider changes affecting the rest of the day.</div>
-            <div class="comparison-row">Suggests practical adjustments for approval.</div>
-            <div class="comparison-row">Helps reorganise flexible commitments.</div>
-            <div class="comparison-row">Brings relevant updates through notifications and a proposed lock-screen widget.</div>
+            <div class="comparison-label">AMONO · THE INTENDED APPROACH</div>
+            <div class="comparison-row">Designed to understand your priorities and preferences.</div>
+            <div class="comparison-row">Brings commitments and relevant context together.</div>
+            <div class="comparison-row">Considers how one change affects the rest of your day.</div>
+            <div class="comparison-row">Suggests practical trade-offs for you to review.</div>
+            <div class="comparison-row">Helps rearrange flexible activities around what matters.</div>
+            <div class="comparison-row">Keeps the next step visible through planned notifications and lock-screen updates.</div>
           </div>
         </div>
       </section>
@@ -1642,43 +2218,51 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
       <section class="story-section section-pad" id="story">
         <div class="story-copy">
           <div class="story-kicker">BUILT FROM A REAL FRUSTRATION</div>
-          <h2>It began with a student who already knew how to plan.</h2>
-          <p>Between lessons, deadlines, assignments and personal projects, the day was carefully organised.</p>
-          <p>But one delayed meeting could turn the rest of it into a chain of decisions. What should move? What should stay? What could wait?</p>
-          <p>Existing productivity apps helped organise tasks and calendars. But when reality disrupted the plan, the hardest part remained: figuring out how to reorganise everything that followed.</p>
-          <p class="story-final">Amono is being built to solve that problem.</p>
+          <h2>It started with a student who knew how to plan — and still felt behind.</h2>
+          <p>Between school, deadlines, assignments and personal projects, I tried to organise every part of my day. But one delayed meeting could unsettle everything that followed.</p>
+          <p>What should move? What could wait? Which priority still mattered most? My calendar showed me the plan. It left me to work out how to rebuild it.</p>
+          <p>After talking to hundreds of people, I began developing Amono around a problem that extended well beyond my own schedule: <strong>people spend too much time managing their plans when life changes.</strong></p>
         </div>
         <div class="story-visual">
-          <div class="story-visual-label">A WELL-PLANNED DAY</div>
+          <div class="story-visual-label">A PLAN THAT NO LONGER FITS</div>
           <div class="story-paper">
-            <h3>Tuesday, thoughtfully planned.</h3>
-            <div class="paper-line">09:00&nbsp; Lessons &amp; study notes</div>
-            <div class="paper-line">14:00&nbsp; Economics essay</div>
-            <div class="paper-line">16:00&nbsp; Beach run</div>
-            <div class="paper-line">17:00&nbsp; Physics revision</div>
+            <h3>Tuesday, 08:00.</h3>
+            <div class="paper-line">09:30&nbsp; Economics essay</div>
+            <div class="paper-line">13:00&nbsp; Group Sync</div>
+            <div class="paper-line">16:00&nbsp; Gym</div>
+            <div class="paper-line">18:00&nbsp; Project work</div>
           </div>
-          <div class="story-callout"><strong>Then reality happens.</strong><span>A little less replanning. A little more life.</span></div>
+          <div class="story-callout"><strong>Then one meeting moves.</strong><span>And the rest of the day needs a second thought.</span></div>
         </div>
       </section>
 
       <section class="waitlist section-pad" id="waitlist">
         <div class="waitlist-content">
-          <h2>Help shape Amono from the<br>beginning.</h2>
-          <p>We’re building Amono for people whose ambitions are bigger than a fixed schedule. Join the waitlist to follow our progress, shape Amono, and hear when early access becomes available!</p>
+          <div class="waitlist-eyebrow">THE FOUNDING 450</div>
+          <h2>Stop rebuilding your day alone. Claim Founding Access.</h2>
+          <p>We're welcoming the first 450 founding members to get an early look at Amono, share feedback directly and help shape what we build next. Founding status is free for life.</p>
+          <div class="waitlist-availability" id="foundingAvailabilityBottom" aria-live="polite">
+            <span id="foundingBottomLoading">Connecting to live sign-ups…</span>
+            <span id="foundingBottomLive" hidden>
+              <strong id="foundingCountBottom">0</strong> people already signed up
+              <span class="availability-divider">·</span>
+              <strong id="spotsRemainingBottom">450</strong> spots left!
+            </span>
+          </div>
           <form class="waitlist-form" id="waitlistForm" novalidate>
             <label for="waitlistEmail">Email address</label>
-            <input id="waitlistEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+            <input id="waitlistEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required aria-describedby="formMessage">
             <input class="honey-field" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="form-consent-wrap">
               <label class="form-consent" for="waitlistConsent">
                 <input id="waitlistConsent" name="email_updates_consent" type="checkbox" value="yes" required>
-                <span>I agree to receive emails from Amono about project updates, waitlist news and early access. I can withdraw my consent at any time.</span>
+                <span>I agree to receive emails from Amono about project updates, founding-list news and early access. I can withdraw my consent at any time.</span>
               </label>
               <p class="form-legal">Please read our <a href="./privacy.html">Privacy Policy</a> before joining.</p>
             </div>
-            <button type="submit">Join the waitlist</button>
+            <button type="submit">Claim Founding Access</button>
           </form>
-          <p class="form-message" id="formMessage" role="status" aria-live="polite">Free to join. No payment is required.</p>
+          <p class="form-message" id="formMessage" role="status" aria-live="polite">Free to join · The founding list is limited to 450 places.</p>
         </div>
       </section>
 
@@ -1686,7 +2270,7 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
         <h2>A few things you might be wondering.</h2>
         <div class="faq-list">
           <details class="faq-item"><summary><span>What exactly is Amono?</span><i>+</i></summary><p>Amono is an adaptive calendar and decision engine being developed to help you manage the moving parts of everyday life — so you can focus on what needs doing, not on constantly organising everything around it.</p></details>
-          <details class="faq-item"><summary><span>Is Amono available yet?</span><i>+</i></summary><p>Amono is currently in development. Join the waitlist to help shape it, follow its progress and receive early-access updates.</p></details>
+          <details class="faq-item"><summary><span>Is Amono available yet?</span><i>+</i></summary><p>Amono is currently in development. Claim Founding Access to help shape it, follow its progress and receive early-access updates.</p></details>
           <details class="faq-item"><summary><span>What happens after I join the waitlist?</span><i>+</i></summary><p>We want early members to help shape Amono by sharing feedback and influencing what we build next. You’ll also receive development updates and information about early access.</p></details>
           <details class="faq-item"><summary><span>Does joining the waitlist cost anything?</span><i>+</i></summary><p>Joining the waitlist is free. No payment is required to register.</p></details>
           <details class="faq-item"><summary><span>Will Amono make changes without my approval?</span><i>+</i></summary><p>You remain in control. The intended experience is for Amono to suggest a change, explain why it makes sense and let you approve, reject or explore alternatives.</p></details>
@@ -1695,7 +2279,7 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
     </main>
 
     <footer class="site-footer section-pad">
-      <a class="footer-wordmark" href="#top" aria-label="Amono home"><img class="brand-logo brand-logo-footer" src="./amono-logo.png" alt="Amono" /></a>
+      <a class="footer-wordmark" href="#top" aria-label="Amono home"><img class="brand-logo brand-logo-footer" src="https://amono.amono-calendar.workers.dev/amono-logo.png" alt="Amono" /></a>
       <p class="footer-tagline">An adaptive calendar for the way life actually works.</p>
       <div class="footer-coming"><a href="mailto:amono.calendar@gmail.com">amono.calendar@gmail.com</a><a href="./privacy.html">Privacy Policy</a></div>
       <p class="copyright">© 2026 Amono</p>
@@ -1704,61 +2288,19 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
   </div>
   <script>
 (() => {
+  'use strict';
+
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  // Live founding counter — Cloudflare D1
-  const foundingCount = $('#foundingCount');
-  const foundingSpots = $('#foundingSpots');
-  const foundingCounter = $('#foundingCounter');
+  const API_BASE = window.location.origin;
+  const FOUNDING_CAP = 450;
+  const AUTOPLAY_MS = 7000;
 
-  async function refreshFoundingCounter() {
-    if (!foundingCount || !foundingSpots || !foundingCounter) return;
-
-    try {
-      const response = await fetch('/api/stats', {
-        method: 'GET',
-        cache: 'no-store',
-        headers: { 'Accept': 'application/json' }
-      });
-
-      if (!response.ok) {
-        throw new Error('Counter API returned ' + response.status);
-      }
-
-      const data = await response.json();
-
-      const count = Number(data.count);
-      const spots = Number(data.spotsRemaining);
-
-      if (
-        !Number.isFinite(count) ||
-        !Number.isFinite(spots) ||
-        count < 0 ||
-        spots < 0 ||
-        count + spots !== 450
-      ) {
-        throw new Error('Invalid counter data');
-      }
-
-      foundingCount.textContent = count.toLocaleString('en-GB');
-      foundingSpots.textContent = spots.toLocaleString('en-GB');
-      foundingCounter.dataset.status = 'live';
-
-    } catch (error) {
-      foundingCount.textContent = '—';
-      foundingSpots.textContent = '—';
-      foundingCounter.dataset.status = 'unavailable';
-      console.error('Amono counter:', error);
-    }
-  }
-
-  refreshFoundingCounter();
-  setInterval(refreshFoundingCounter, 30000);
   const scenes = [
     {
-      kicker: 'MORNING · 07:42',
-      title: 'Start with a clearer picture of your day.',
-      description: 'Before the day gets busy, Amono brings your main priorities, commitments and relevant context together in one personal morning brief.',
+      kicker: 'MORNING BRIEF · 07:42',
+      title: 'Know what matters before the day begins.',
+      description: 'Start with a clear morning brief that brings your priorities, commitments and relevant context together in one place.',
       html: `
         <div class="screen-content morning-screen">
           <div class="phone-status"><span>07:42</span><span class="status-right"><i class="signal-icon"><b></b><b></b><b></b></i><span class="battery-readout">96% <i class="battery-icon"><b style="width:96%"></b></i></span></span></div>
@@ -1777,9 +2319,9 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
         </div>`
     },
     {
-      kicker: 'FORECAST UPDATE · 13:24',
-      title: 'A better window for your run opens at 17.',
-      description: 'Amono spots a clearer window for the beach run: 16:00 brings thunderstorms, while 17:00 is sunny and 26°C.',
+      kicker: 'CONTEXT UPDATE · 13:24',
+      title: 'See a better window before plans collide.',
+      description: 'Amono brings useful context into your plan, helping you spot when a change in the day creates a better opportunity.',
       html: `
         <div class="screen-content forecast-screen">
           <div class="phone-status"><span>13:24</span><span class="status-right"><i class="signal-icon"><b></b><b></b><b></b></i><span class="battery-readout">84% <i class="battery-icon"><b style="width:84%"></b></i></span></span></div>
@@ -1798,8 +2340,8 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
     },
     {
       kicker: 'YOUR CHOICE · 15:44',
-      title: 'One simple switch. A better fit.',
-      description: 'Amono suggests moving Physics to 16:00 and your beach run to 17:00. You decide whether the change works for you.',
+      title: 'Choose the adjustment that works for you.',
+      description: 'Review a practical alternative before anything changes. You stay in control of what moves and what stays.',
       html: `
         <div class="screen-content proposal-screen">
           <div class="phone-status"><span>15:44</span><span class="status-right"><i class="signal-icon"><b></b><b></b><b></b></i><span class="battery-readout">77% <i class="battery-icon"><b style="width:77%"></b></i></span></span></div>
@@ -1821,63 +2363,40 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
     },
     {
       kicker: 'PLAN UPDATED · 15:46',
-      title: 'Your day, adjusted.',
-      description: 'Physics moves to 16:00 and your beach run follows at 17:00. Amono accounts for packing and a 24-minute journey, then keeps the rest of your evening in view.',
+      title: 'Keep the important things. Make room around them.',
+      description: 'Your revised plan keeps the priorities in place, accounts for the journey and leaves the rest of your evening open.',
       html: `
         <div class="screen-content day-screen">
           <div class="phone-status"><span>15:46</span><span class="status-right"><i class="signal-icon"><b></b><b></b><b></b></i><span class="battery-readout">76% <i class="battery-icon"><b style="width:76%"></b></i></span></span></div>
-          <div class="day-screen-heading"><span>PLAN UPDATED</span><span class="day-screen-check">✓</span></div>
+          <div class="day-screen-heading"><span>PLAN UPDATED</span></div>
           <h4>Your afternoon.</h4>
           <div class="day-sequence" aria-label="Your updated schedule, in chronological order">
             <div class="sequence-card sequence-focus">
               <time><b>16:00</b><small>16:30</small></time>
               <div><strong>Physics revision</strong><small>30 min · Electric fields</small></div>
             </div>
-            <div class="sequence-card sequence-buffer">
-              <time><b>16:30</b><small>16:36</small></time>
-              <div><strong>Pack for the beach</strong><small>6 min</small></div>
-            </div>
             <div class="sequence-card sequence-travel">
-              <time><b>16:36</b><small>17:00</small></time>
-              <div><strong>Drive to the beach</strong><small>24 min · Coast Road traffic</small></div>
+              <time><b>16:30</b><small>17:00</small></time>
+              <div><strong>Head to the beach</strong><small>Preparation and journey</small></div>
             </div>
             <div class="sequence-card sequence-focus sequence-run">
               <time><b>17:00</b><small>17:45</small></time>
               <div><strong>Beach run</strong><small>45 min · Sunny · 26°C</small></div>
             </div>
-            <div class="sequence-card sequence-travel">
-              <time><b>17:45</b><small>18:09</small></time>
-              <div><strong>Return journey</strong><small>24 min</small></div>
-            </div>
-            <div class="sequence-card sequence-regular">
-              <time><b>18:09</b><small>18:54</small></time>
-              <div><strong>Clean your room</strong><small>45 min</small></div>
-            </div>
             <div class="sequence-card sequence-buffer">
-              <time><b>18:54</b><small>19:30</small></time>
-              <div><strong>Take a breather</strong><small>36 min · Open time</small></div>
-            </div>
-            <div class="sequence-card sequence-regular">
-              <time><b>19:30</b><small>21:00</small></time>
-              <div><strong>Friends at home</strong><small>90 min</small></div>
-            </div>
-            <div class="sequence-card sequence-buffer">
-              <time><b>21:00</b><small>21:30</small></time>
-              <div><strong>Take a break</strong><small>30 min</small></div>
-            </div>
-            <div class="sequence-card sequence-regular">
-              <time><b>21:30</b><small>22:15</small></time>
-              <div><strong>YouTube content</strong><small>45 min · Record a video</small></div>
+              <time><b>17:45</b><small>22:00</small></time>
+              <div><strong>Evening stays open</strong><small>No further commitments planned</small></div>
             </div>
           </div>
         </div>`
     },
     {
       kicker: 'LOCK SCREEN · 16:35',
-      title: 'Know what’s next, without opening another app.',
-      description: 'Amono fits into the lock screen you already use — alongside your usual notifications, not instead of them.',
+      title: 'Know what’s next without\nchecking your calendar.',
+      description: 'Your next activity and departure time stay visible on the lock screen, so you can stay focused on what you are doing.',
       html: `
-        <div class="lock-screen-image" role="img" aria-label="A realistic phone lock screen showing the next Amono event and regular notifications over a beach sunset wallpaper" style="background-image:linear-gradient(180deg,rgba(17,35,43,.10) 0%,rgba(20,35,36,.02) 38%,rgba(14,31,28,.22) 100%),url('./beach-wallpaper.jpg')">
+        <div class="lock-screen-image" role="img" aria-label="A realistic phone lock screen showing the next Amono event and regular notifications over a beach wallpaper">
+          <img class="lock-wallpaper" src="https://amono.amono-calendar.workers.dev/beach-wallpaper.jpg" alt="" decoding="async">
           <div class="lock-topbar">
             <span class="lock-status-time">16:35</span>
             <span class="lock-island" aria-hidden="true"></span>
@@ -1898,43 +2417,92 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
     }
   ];
 
+
   const kicker = $('#sceneKicker');
   const title = $('#sceneTitle');
   const description = $('#sceneDescription');
   const screen = $('#phoneScreen');
   const tabs = $$('.scene-tab');
-  let activeScene = -1;
+  const experience = $('.experience');
+  let activeScene = 0;
+  let autoplayTimer = null;
+  let userHasInteracted = false;
+  let experienceVisible = false;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function setScene(index, focus = false) {
+  function setScene(index, focus = false, manual = false) {
     const next = Math.max(0, Math.min(scenes.length - 1, index));
     if (next === activeScene) return;
     activeScene = next;
     const scene = scenes[next];
     const copy = $('.experience-copy');
-    if (copy) copy.classList.add('is-changing');
-    if (kicker) kicker.textContent = scene.kicker;
-    if (title) title.textContent = scene.title;
-    if (description) description.textContent = scene.description;
-    if (screen) {
-      screen.classList.remove('scene-enter');
-      screen.innerHTML = scene.html;
-      void screen.offsetWidth;
-      screen.classList.add('scene-enter');
+    if (manual) stopAutoplay(true);
+
+    if (copy) {
+      copy.classList.toggle('is-lock-scene', next === 4);
+      copy.classList.add('is-changing');
     }
-    if (copy) requestAnimationFrame(() => copy.classList.remove('is-changing'));
+
+    if (screen) {
+      const outgoing = screen.firstElementChild ? screen.firstElementChild.cloneNode(true) : null;
+      screen.innerHTML = scene.html;
+      const incoming = screen.firstElementChild;
+      if (!reducedMotion && outgoing) {
+        outgoing.classList.add('scene-exit-layer');
+        screen.appendChild(outgoing);
+        outgoing.addEventListener('animationend', event => { if (event.target === outgoing) outgoing.remove(); });
+        window.setTimeout(() => outgoing.remove(), 520);
+      }
+      if (incoming && !reducedMotion) incoming.classList.add('scene-enter-layer');
+      if (reducedMotion && outgoing) outgoing.remove();
+    }
+
+    window.setTimeout(() => {
+      if (kicker) kicker.textContent = scene.kicker;
+      if (title) title.textContent = scene.title;
+      if (description) description.textContent = scene.description;
+      if (copy) copy.classList.remove('is-changing');
+    }, reducedMotion ? 0 : 260);
+
     const phone = $('#experiencePhone');
-    if (phone) phone.classList.toggle('is-lock-screen', next === 4);
+    if (phone) {
+      phone.classList.toggle('is-lock-screen', next === 4);
+      if (!reducedMotion) {
+        phone.classList.remove('is-transitioning');
+        void phone.offsetWidth;
+        phone.classList.add('is-transitioning');
+        window.setTimeout(() => phone.classList.remove('is-transitioning'), 900);
+      }
+    }
     tabs.forEach((tab, i) => {
       const selected = i === next;
       tab.classList.toggle('is-active', selected);
+      tab.classList.toggle('is-playing', selected && !reducedMotion && !userHasInteracted);
       tab.setAttribute('aria-selected', String(selected));
       tab.setAttribute('tabindex', selected ? '0' : '-1');
       if (selected && focus) tab.focus();
     });
   }
 
+  function stopAutoplay(byUser = false) {
+    if (autoplayTimer) window.clearTimeout(autoplayTimer);
+    autoplayTimer = null;
+    if (byUser) userHasInteracted = true;
+    tabs.forEach(tab => tab.classList.remove('is-playing'));
+  }
+
+  function scheduleNextScene() {
+    if (reducedMotion || userHasInteracted || document.hidden || !experienceVisible) return;
+    tabs.forEach((tab, i) => tab.classList.toggle('is-playing', i === activeScene));
+    if (autoplayTimer) window.clearTimeout(autoplayTimer);
+    autoplayTimer = window.setTimeout(() => {
+      setScene((activeScene + 1) % scenes.length, false, false);
+      scheduleNextScene();
+    }, AUTOPLAY_MS);
+  }
+
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => setScene(index));
+    tab.addEventListener('click', () => setScene(index, false, true));
     tab.addEventListener('keydown', event => {
       let target = null;
       if (event.key === 'ArrowRight' || event.key === 'ArrowDown') target = (index + 1) % tabs.length;
@@ -1943,12 +2511,30 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
       if (event.key === 'End') target = tabs.length - 1;
       if (target !== null) {
         event.preventDefault();
-        setScene(target, true);
+        setScene(target, true, true);
       }
     });
   });
+  if (experience) experience.addEventListener('focusin', () => stopAutoplay(true));
+  if (experience && 'IntersectionObserver' in window) {
+    const experienceObserver = new IntersectionObserver(entries => {
+      experienceVisible = entries.some(entry => entry.isIntersecting);
+      if (experienceVisible) scheduleNextScene();
+      else stopAutoplay(false);
+    }, { threshold: 0.28 });
+    experienceObserver.observe(experience);
+  } else {
+    experienceVisible = true;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAutoplay(false);
+    else if (!userHasInteracted && experienceVisible) scheduleNextScene();
+  });
+  activeScene = -1;
+  setScene(0);
+  if (experienceVisible) scheduleNextScene();
 
-
+  // Hero video: keep the existing Amono motion asset and provide a play fallback.
   const heroVideo = $('#heroVideo');
   const heroPlay = $('#heroPlay');
   if (heroVideo) {
@@ -1960,14 +2546,11 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
       }
     };
     heroVideo.addEventListener('canplay', tryHeroPlay, { once: true });
-    if (heroPlay) heroPlay.addEventListener('click', () => {
-      heroVideo.play().then(() => { heroPlay.hidden = true; })
-        .catch(() => { heroPlay.hidden = false; });
-    });
+    if (heroPlay) heroPlay.addEventListener('click', tryHeroPlay);
     if (heroVideo.readyState >= 2) tryHeroPlay();
   }
 
-  // The small-screen navigation stays out of the way until requested.
+  // Accessible mobile navigation.
   const menuButton = $('.menu-toggle');
   const mobileMenu = $('.mobile-menu');
   if (menuButton && mobileMenu) {
@@ -1992,81 +2575,154 @@ h1, h2, h3, p { hyphens: none; text-wrap: pretty; }
     });
   }
 
-  
-  // Waitlist submission through Cloudflare Workers and D1.
-  const waitlistForm = $('#waitlistForm');
+  // Founding availability comes only from the Worker/D1 database.
+  const countEls = ['#foundingCount', '#foundingCountBottom'].map(id => $(id)).filter(Boolean);
+  const remainingEls = ['#spotsRemaining', '#spotsRemainingBottom'].map(id => $(id)).filter(Boolean);
+  const foundingProof = $('#foundingProof');
+  const foundingLoading = $('#foundingLoading');
+  const foundingLive = $('#foundingLive');
+  const foundingBottomLoading = $('#foundingBottomLoading');
+  const foundingBottomLive = $('#foundingBottomLive');
+  const form = $('#waitlistForm');
   const formMessage = $('#formMessage');
+  const emailInput = $('#waitlistEmail');
+  const consentInput = $('#waitlistConsent');
+  const submitButton = form ? form.querySelector('button[type="submit"]') : null;
 
-  if (waitlistForm) {
-    waitlistForm.addEventListener('submit', async (event) => {
+  function renderAvailability(count, remaining) {
+    const safeCount = Math.max(0, Math.min(FOUNDING_CAP, Number(count)));
+    const safeRemaining = Math.max(0, Math.min(FOUNDING_CAP, Number(remaining)));
+    countEls.forEach(el => {
+      const nextValue = safeCount.toLocaleString('en-GB');
+      if (el.textContent !== nextValue) {
+        el.textContent = nextValue;
+        el.classList.remove('count-updated');
+        void el.offsetWidth;
+        el.classList.add('count-updated');
+      }
+    });
+    remainingEls.forEach(el => {
+      const nextValue = safeRemaining.toLocaleString('en-GB');
+      if (el.textContent !== nextValue) {
+        el.textContent = nextValue;
+        el.classList.remove('count-updated');
+        void el.offsetWidth;
+        el.classList.add('count-updated');
+      }
+    });
+    if (foundingLoading) foundingLoading.hidden = true;
+    if (foundingLive) foundingLive.hidden = false;
+    if (foundingBottomLoading) foundingBottomLoading.hidden = true;
+    if (foundingBottomLive) foundingBottomLive.hidden = false;
+    if (foundingProof) {
+      foundingProof.setAttribute('aria-label', `${safeCount} people already signed up - ${safeRemaining} spots left`);
+      foundingProof.classList.remove('is-unavailable', 'is-retrying');
+      foundingProof.classList.toggle('is-full', safeRemaining === 0);
+    }
+    if (submitButton && safeRemaining === 0) {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Founding cohort is full';
+    }
+  }
+
+  async function refreshAvailability() {
+    try {
+      const response = await fetch(`${API_BASE}/api/stats`, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (!response.ok) throw new Error('Availability is temporarily unavailable.');
+      const data = await response.json();
+      if (!Number.isFinite(Number(data.count)) || !Number.isFinite(Number(data.spotsRemaining))) {
+        throw new Error('The availability response is invalid.');
+      }
+      renderAvailability(data.count, data.spotsRemaining);
+    } catch (_) {
+      if (foundingProof) {
+        foundingProof.classList.add('is-unavailable');
+        foundingProof.setAttribute('aria-label', 'Live sign-up count is temporarily unavailable.');
+      }
+      if (foundingLoading) foundingLoading.textContent = 'Live count reconnecting…';
+      if (foundingBottomLoading) foundingBottomLoading.textContent = 'Live count reconnecting…';
+      if (foundingProof) foundingProof.classList.add('is-retrying');
+    }
+  }
+
+  if (form) {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
+      if (!formMessage || !emailInput || !consentInput || !submitButton) return;
+      const email = emailInput.value.trim();
+      const consent = consentInput.checked;
+      const company = form.elements.company ? form.elements.company.value : '';
 
-      const email = $('#waitlistEmail').value.trim();
-      const consent = $('#waitlistConsent').checked;
-      const company = waitlistForm.elements.company.value;
-      const submitButton = waitlistForm.querySelector('button[type="submit"]');
-
-      if (!email) {
-  formMessage.textContent = 'Please enter your email address.';
-  formMessage.className = 'form-message is-error';
-  $('#waitlistEmail').focus();
-  return;
-}
-
-if (!$('#waitlistEmail').checkValidity()) {
-  formMessage.textContent = 'Please enter a valid email address.';
-  formMessage.className = 'form-message is-error';
-  $('#waitlistEmail').focus();
-  return;
-}
-
-if (!consent) {
-  formMessage.textContent = 'Please agree to receive Amono updates before joining.';
-  formMessage.className = 'form-message is-error';
-  $('#waitlistConsent').focus();
-  return;
-}
+      if (!email || !emailInput.checkValidity()) {
+        formMessage.textContent = 'Please enter a valid email address.';
+        formMessage.className = 'form-message is-error';
+        emailInput.focus();
+        return;
+      }
+      if (!consent) {
+        formMessage.textContent = 'Please agree to receive Amono updates before joining.';
+        formMessage.className = 'form-message is-error';
+        consentInput.focus();
+        return;
+      }
 
       submitButton.disabled = true;
-      submitButton.textContent = 'Joining...';
-      formMessage.textContent = 'Submitting your email...';
+      submitButton.textContent = 'Securing your place…';
+      formMessage.textContent = 'Submitting your details…';
       formMessage.className = 'form-message';
-
       try {
-        const response = await fetch('/api/waitlist', {
+        const response = await fetch(`${API_BASE}/api/waitlist`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            email,
-            email_updates_consent: consent,
-            company
-          })
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ email, email_updates_consent: consent, company })
         });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-          throw new Error(result.error || 'Submission failed');
+        const result = await response.json().catch(() => ({}));
+        if (response.status === 409 || result.full === true) {
+          renderAvailability(result.count ?? FOUNDING_CAP, result.spotsRemaining ?? 0);
+          throw new Error('The 450 founding places have now been claimed.');
         }
-
-        window.location.href = '/thank-you/';
-
+        if (!response.ok || result.success !== true) {
+          throw new Error(result.error || 'We could not complete your registration. Please try again.');
+        }
+        if (Number.isFinite(Number(result.count)) && Number.isFinite(Number(result.spotsRemaining))) {
+          renderAvailability(result.count, result.spotsRemaining);
+        } else {
+          await refreshAvailability();
+        }
+        formMessage.textContent = result.alreadyRegistered
+          ? 'This email is already on the founding list. You’re all set.'
+          : 'You’re on the founding list. Your place is confirmed.';
+        formMessage.className = 'form-message is-success';
+        form.reset();
+        if (Number(result.spotsRemaining) === 0) {
+          submitButton.disabled = true;
+          submitButton.textContent = 'Founding cohort is full';
+        }
       } catch (error) {
-        formMessage.textContent = 'Something went wrong. Please try again.';
+        formMessage.textContent = error.message || 'Something went wrong. Please try again.';
         formMessage.className = 'form-message is-error';
-
+        if (!submitButton.disabled || !/450 founding places/.test(formMessage.textContent)) {
+          submitButton.disabled = false;
+          submitButton.textContent = 'Claim Founding Access';
+        }
       } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = 'Join the waitlist';
+        if (submitButton.textContent !== 'Founding cohort is full') {
+          submitButton.disabled = false;
+          submitButton.textContent = 'Claim Founding Access';
+        }
       }
     });
   }
 
-  setScene(0);
+  refreshAvailability();
+  window.setInterval(() => {
+    if (!document.hidden) refreshAvailability();
+  }, 30000);
 })();
-
 </script>
 </body>
 </html>
